@@ -145,3 +145,94 @@
 .pl-container .pl-img:not(.pl-blur) {
   transition: opacity 1s, filter 0.4s ease;
 }
+
+/* ============ 首页标题：软投影 + 局部暗角（去掉硬描边） ============
+   大厂做法（Apple 发布会大字、YouTube/Netflix 封面字、微博话题头图）基本不用硬描边，
+   而是「局部压暗背景 + 柔和分层投影」：
+   1) #site-info::before 在标题背后铺一块很淡的径向暗角（边缘完全透明），
+      相当于给文字所在的那一小块图做个暗房，亮底图压下来、暗底图几乎看不出；
+   2) 标题本身用 4 层由近到远的柔影（0 模糊的硬边一律去掉），
+      最近的一层 1px 级抵消抗锯齿发虚，中间层给体积，最远层拉开与背景的距离；
+   3) 副标题同样落在暗角里，比原来那行 2px 4px 的浅影更清楚。
+   作用域限定 .full_page（只首页），不影响文章页/归档页的 #site-title。 */
+#page-header.full_page #site-info {
+  isolation: isolate; /* 让下面的 z-index 只在标题区里比较，不干扰导航层 */
+}
+
+#page-header.full_page #site-info::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74vw, 680px);
+  height: 210px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center,
+    rgba(0, 0, 0, .34) 0%,
+    rgba(0, 0, 0, .20) 42%,
+    rgba(0, 0, 0, .06) 66%,
+    rgba(0, 0, 0, 0) 78%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#page-header.full_page #site-title,
+#page-header.full_page #site-subtitle {
+  position: relative;
+  z-index: 1;
+}
+
+#page-header.full_page #site-title {
+  text-shadow:
+    0 1px  2px rgba(0, 0, 0, .20),
+    0 2px  6px rgba(0, 0, 0, .16),
+    0 6px 18px rgba(0, 0, 0, .18),
+    0 0  32px rgba(0, 0, 0, .16);
+}
+
+/* ============ 主题色：蓝 → 绿 ============
+   _config.anzhiyu.yml 的 theme_color.main 已经换成绿，主题 stylus 里
+   --anzhiyu-theme 会跟着变；但下面这几个主题里是写死的蓝色变量，
+   这里按亮/暗模式分别覆盖成同族绿，避免残留蓝边、蓝按钮。 */
+:root,
+html[data-theme="light"] {
+  --anzhiyu-theme: #3f6032;
+  --anzhiyu-theme-deep: #5f8a4a;
+  --anzhiyu-theme-op: rgba(63, 96, 50, .16);    /* 原 #4259ef23 */
+  --anzhiyu-theme-op-deep: rgba(44, 68, 35, .87); /* 原 #4259efdd */
+  --anzhiyu-blue-main: #3f6032;
+  --anzhiyu-blue: #5f8a4a;
+  --anzhiyu-blue-tint: rgba(63, 96, 50, .12);
+}
+
+html[data-theme="dark"] {
+  --anzhiyu-theme: #3f6032;
+  --anzhiyu-theme-deep: #5f8a4a;
+  --anzhiyu-theme-op: rgba(63, 96, 50, .16);    /* 原 #f2b94b23 */
+  --anzhiyu-theme-op-deep: rgba(44, 68, 35, .87);
+  --anzhiyu-blue-main: #3f6032;
+  --anzhiyu-blue: #5f8a4a;
+  --anzhiyu-blue-tint: rgba(63, 96, 50, .10);
+}
+
+/* 主题里以 $bright-blue / 字面色值写死、不跟 theme_color 走的地方，补成绿 */
+blockquote {
+  border-left-color: #3f6032;
+}
+#post-comment .comment-head .comment-switch .first-comment {
+  color: #3f6032;
+}
+#post-comment .comment-head .comment-switch #switch-btn {
+  background-color: #3f6032;
+}
+/* about 页背景动画的深蓝底 */
+.shapes,
+.cursor {
+  background-color: #5f8a4a;
+}
+html[data-theme="dark"] #post-comment .comment-head .comment-switch .first-comment {
+  color: #3f6032;
+}
+html[data-theme="dark"] #post-comment .comment-head .comment-switch #switch-btn {
+  background-color: #3f6032;
+}
